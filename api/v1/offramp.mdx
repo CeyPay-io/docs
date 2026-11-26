@@ -788,13 +788,21 @@ curl "https://api.ceypay.io/v1/aggregator/report/ledger?startDate=2026-05-01&end
     "debitCount": 10,
     "refundCount": 0,
     "openingBalance": 45500.00,
-    "closingBalance": 500000.00
+    "closingBalance": 500000.00,
+    "currentBalanceLkr": 500000.00,
+    "totalCreditsLkr": 750000.00,
+    "totalDebitsLkr": 295500.00,
+    "totalRefundsLkr": 0.00,
+    "netMovementLkr": 454500.00,
+    "openingBalanceLkr": 45500.00,
+    "closingBalanceLkr": 500000.00
   },
   "ledger": [
     {
       "id": "d4e5f6a7-b8c9-4d0e-1f2a-334455667788",
       "type": "DEBIT",
       "amount": 295500.00,
+      "amountLkr": 295500.00,
       "balanceAfter": 500000.00,
       "aggregatorOfframpId": "c1d2e3f4-a5b6-4c7d-8e9f-001122334455",
       "billPaymentId": null,
@@ -806,6 +814,7 @@ curl "https://api.ceypay.io/v1/aggregator/report/ledger?startDate=2026-05-01&end
       "id": "a1b2c3d4-e5f6-4a7b-8c9d-001122334455",
       "type": "CREDIT",
       "amount": 1000000.00,
+      "amountLkr": 1000000.00,
       "balanceAfter": 795500.00,
       "aggregatorOfframpId": null,
       "billPaymentId": null,
@@ -833,6 +842,10 @@ curl "https://api.ceypay.io/v1/aggregator/report/ledger?startDate=2026-05-01&end
 | `openingBalance` | number \| null | Balance snapshot immediately before `startDate`; `null` if no `startDate` or no prior entries |
 | `closingBalance` | number \| null | Balance snapshot of the last entry on or before `endDate`; `null` if no `endDate` |
 
+<Note>
+**Legacy field names.** On the LKR float every amount above is also returned under its old `*Lkr` name — `currentBalanceLkr`, `totalCreditsLkr`, `totalDebitsLkr`, `totalRefundsLkr`, `netMovementLkr`, `openingBalanceLkr`, `closingBalanceLkr`, and `amountLkr` on each ledger item — so an integration written before the float became multi-currency keeps working unchanged. They are **not** returned when `currency=USDT`, so a USDT figure can never be read as rupees. New integrations should read `currency` with the unsuffixed names; the aliases will be removed in a future version.
+</Note>
+
 ### Ledger Item Fields
 
 | Field | Type | Description |
@@ -840,6 +853,7 @@ curl "https://api.ceypay.io/v1/aggregator/report/ledger?startDate=2026-05-01&end
 | `id` | string (UUID) | Ledger entry ID |
 | `type` | string | `CREDIT` (admin top-up), `DEBIT` (offramp or bill payment charge), or `REFUND` (failed offramp or bill payment reversal) |
 | `amount` | number | Amount of this entry, in the report's `currency` |
+| `amountLkr` | number | Legacy alias of `amount`; present only when `currency` is `LKR` |
 | `balanceAfter` | number | Float balance immediately after this entry was recorded |
 | `aggregatorOfframpId` | string \| null | Linked offramp ID — set on offramp `DEBIT` and `REFUND` entries |
 | `billPaymentId` | string \| null | Linked bill payment ID — set on bill payment `DEBIT` and `REFUND` entries |
