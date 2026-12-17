@@ -1,0 +1,128 @@
+---
+title: "Float Top-ups"
+description: "Add funds to your prefunded LKR or USDT float so you can send offramps and pay bills. Guide for aggregator merchants."
+---
+
+## Overview
+
+Aggregators pay for [offramps](/api/v1/offramp) and [bill payments](/api/v1/bill-payment) from a prefunded float that CeyPay holds for you. You have two floats, and each one has its own balance:
+
+| Float | Funded by | Precision | Spent with |
+|-------|-----------|-----------|------------|
+| `LKR` | Bank transfer in LKR | 2 decimal places | `floatCurrency: "LKR"` |
+| `USDT` | USDT transfer | 8 decimal places | `floatCurrency: "USDT"` and an `fxLockId` |
+
+The two floats are separate. CeyPay never converts one into the other, so top up the float you plan to spend from. A request that needs more than the selected float holds returns `422` and debits nothing.
+
+<Warning>
+Floats are only available to merchants with the `AGGREGATOR` role. Contact [support@ceypay.io](mailto:support@ceypay.io) to enable your account and to get the funding details for each float.
+</Warning>
+
+<Note>
+CeyPay's team credits every top-up after confirming the funds. There is no API to create a top-up. Your new balance shows in the [ledger report](#check-your-balance) as soon as the credit is recorded.
+</Note>
+
+---
+
+## Top up your LKR float
+
+<Steps>
+  <Step title="Get CeyPay's bank details">
+    Ask [support@ceypay.io](mailto:support@ceypay.io) for the bank account that receives LKR float deposits. You only need to do this once.
+  </Step>
+  <Step title="Send the bank transfer">
+    Transfer LKR from your company's bank account. Keep the bank's transfer reference.
+  </Step>
+  <Step title="Notify CeyPay">
+    Email [support@ceypay.io](mailto:support@ceypay.io) with the amount, the transfer date and the bank reference.
+  </Step>
+  <Step title="Confirm the credit">
+    Once the transfer reaches CeyPay's account, CeyPay credits your LKR float. Check for a new `CREDIT` entry in [`GET /v1/aggregator/report/ledger`](/api/v1/offramp#float-balance-ledger-report). Its `bankRef` holds your bank reference.
+  </Step>
+</Steps>
+
+---
+
+## Top up your USDT float
+
+<Steps>
+  <Step title="Get your deposit address">
+    Ask [support@ceypay.io](mailto:support@ceypay.io) for the USDT deposit address and the network to send on. Send only USDT, and only on the network CeyPay gives you.
+  </Step>
+  <Step title="Send the USDT">
+    Send USDT from a wallet or exchange account your business controls. Keep the transaction hash, or the exchange's transfer ID.
+  </Step>
+  <Step title="Notify CeyPay">
+    Email [support@ceypay.io](mailto:support@ceypay.io) with the amount, the network, the sending wallet address and the transaction hash.
+  </Step>
+  <Step title="Confirm the credit">
+    CeyPay credits your USDT float after the deposit has arrived, passed compliance screening and been released for use. Check for a new `CREDIT` entry in [`GET /v1/aggregator/report/ledger?currency=USDT`](/api/v1/offramp#float-balance-ledger-report). Its `bankRef` holds the transaction hash or transfer ID.
+  </Step>
+</Steps>
+
+<Warning>
+Funds sent on the wrong network, in a token other than USDT, or to an address CeyPay didn't give you may be unrecoverable.
+</Warning>
+
+### Compliance screening
+
+Every USDT deposit is screened for anti-money-laundering (AML) risk before CeyPay credits it. CeyPay credits your float only after the screening clears and the funds are released, never when the deposit is first seen.
+
+- Most deposits clear without any action from you.
+- A deposit flagged for review can be held while CeyPay's exchange partner checks it. You may be asked for proof of the source of funds.
+- Send from wallets your business owns, and tell CeyPay which ones you use. That makes source-of-funds questions faster to answer.
+
+The amount credited is the USDT that reaches CeyPay. Any network or withdrawal fee charged by the sending wallet or exchange is not added back.
+
+---
+
+## Check your balance
+
+Call the ledger report with the float's currency. `summary.currentBalance` is your live balance, and each top-up appears as a `CREDIT` entry.
+
+```bash
+curl "https://api.ceypay.io/v1/aggregator/report/ledger?currency=USDT&type=CREDIT&limit=10" \
+  -H "x-api-key: ak_live_abc123" \
+  -H "x-timestamp: 1748430000000" \
+  -H "x-signature: your_signature_here"
+```
+
+```json
+{
+  "summary": {
+    "currency": "USDT",
+    "currentBalance": 2500.0,
+    "totalCredits": 2500.0,
+    "creditCount": 1
+  },
+  "ledger": [
+    {
+      "id": "7b1e2c3d-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+      "type": "CREDIT",
+      "amount": 2500.0,
+      "balanceAfter": 2500.0,
+      "aggregatorOfframpId": null,
+      "billPaymentId": null,
+      "bankRef": "0x9f2c4b…e41a",
+      "notes": "December USDT top-up",
+      "createdAt": "2026-12-01T08:00:00.000Z"
+    }
+  ]
+}
+```
+
+The response above is shortened. See the [Float Balance Ledger Report](/api/v1/offramp#float-balance-ledger-report) for every field and filter.
+
+---
+
+## Corrections
+
+If a top-up was credited to the wrong float or for the wrong amount, contact [support@ceypay.io](mailto:support@ceypay.io). CeyPay reverses it with a `DEBIT` entry that has no `aggregatorOfframpId` or `billPaymentId`, and records the reason in `notes`. A correction never takes your balance below zero.
+
+---
+
+## Related
+
+- [Offramp API](/api/v1/offramp) — Send LKR bank transfers from either float
+- [Bill Payment API](/api/v1/bill-payment) — Pay bills and mobile reloads from either float
+- [Rate Limits](/api/v1/rate-limits)
