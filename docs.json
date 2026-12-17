@@ -102,7 +102,7 @@
                     },
                     {
                         "group": "Aggregators",
-                        "pages": ["api/v1/offramp", "api/v1/bill-payment"]
+                        "pages": ["api/v1/offramp", "api/v1/bill-payment", "api/v1/float-top-ups"]
                     },
                     {
                         "group": "Reference",

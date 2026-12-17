@@ -18,7 +18,7 @@ description: "Convert USDT to LKR and settle directly to a Sri Lankan bank accou
 | GET | `/v1/aggregator/report/offramp` | Offramp transaction reconciliation report | 60 req/min |
 
 <Warning>
-The Offramp API is only available to merchants with the `AGGREGATOR` role. Contact [support@ceypay.io](mailto:support@ceypay.io) to enable this for your account.
+The Offramp API is only available to merchants with the `AGGREGATOR` role. Contact [support@ceypay.io](mailto:support@ceypay.io) to enable this for your account. To fund your offramps, see [Float Top-ups](/api/v1/float-top-ups).
 </Warning>
 
 ---
@@ -832,7 +832,7 @@ curl "https://api.ceypay.io/v1/aggregator/report/ledger?startDate=2026-05-01&end
 | Field | Type | Description |
 |-------|------|-------------|
 | `id` | string (UUID) | Ledger entry ID |
-| `type` | string | `CREDIT` (admin top-up), `DEBIT` (offramp or bill payment charge), or `REFUND` (failed offramp or bill payment reversal) |
+| `type` | string | `CREDIT` ([top-up](/api/v1/float-top-ups)), `DEBIT` (offramp or bill payment charge), or `REFUND` (failed offramp or bill payment reversal) |
 | `amount` | number | Amount of this entry, in the report's `currency` |
 | `balanceAfter` | number | Float balance immediately after this entry was recorded |
 | `aggregatorOfframpId` | string \| null | Linked offramp ID — set on offramp `DEBIT` and `REFUND` entries |
